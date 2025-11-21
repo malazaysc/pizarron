@@ -2,10 +2,11 @@
 
 import { useEffect, useState, useRef } from "react";
 import dynamic from "next/dynamic";
-import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types/types";
+import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import * as Y from "yjs";
 import { YjsWebSocketProvider } from "@/lib/yjs-provider";
 import { trpc } from "@/lib/trpc";
+import { ConnectedUsers } from "@/components/ConnectedUsers";
 import "@excalidraw/excalidraw/index.css";
 
 // Dynamically import Excalidraw to avoid SSR issues
@@ -65,6 +66,14 @@ export function CollaborativeBoard({ sessionId, userName, userColor }: Props) {
     provider.on("status", (event: { status: "connecting" | "connected" | "disconnected" }) => {
       console.log("WebSocket status:", event.status);
       setConnectionStatus(event.status);
+
+      // Set local user awareness when connected
+      if (event.status === "connected") {
+        provider.awareness.setLocalStateField("user", {
+          name: userName,
+          color: userColor,
+        });
+      }
     });
 
     // Sync Yjs to Excalidraw (when remote changes come in)
@@ -202,6 +211,12 @@ export function CollaborativeBoard({ sessionId, userName, userColor }: Props) {
 
   return (
     <div className="h-full w-full relative">
+      {/* Connected Users Display */}
+      <ConnectedUsers
+        awareness={providerRef.current?.awareness || null}
+        currentUserName={userName}
+      />
+
       {/* Connection status indicator */}
       <div className="absolute top-4 right-4 z-10">
         <div

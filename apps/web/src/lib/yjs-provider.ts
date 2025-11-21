@@ -20,14 +20,20 @@ export class YjsWebSocketProvider {
   private reconnectAttempts = 0;
   private maxReconnectAttempts = 10;
   private shouldReconnect = true;
+  public awareness: awarenessProtocol.Awareness;
 
   constructor(url: string, doc: Y.Doc) {
     this.url = url;
     this.doc = doc;
+    this.awareness = new awarenessProtocol.Awareness(doc);
+
     this.connect();
 
     // Listen to document updates
     this.doc.on("update", this.handleDocUpdate);
+
+    // Listen to awareness changes and broadcast them
+    this.awareness.on("update", this.handleAwarenessUpdate);
   }
 
   private connect() {
@@ -102,9 +108,25 @@ export class YjsWebSocketProvider {
         this.send(new Uint8Array([MESSAGE_SYNC, ...response]));
       }
     } else if (messageType === MESSAGE_AWARENESS) {
-      // Handle awareness updates if needed
+      // Handle awareness updates from other clients
+      awarenessProtocol.applyAwarenessUpdate(
+        this.awareness,
+        message.slice(1),
+        this
+      );
     }
   }
+
+  private handleAwarenessUpdate = ({ added, updated, removed }: any) => {
+    const changedClients = added.concat(updated).concat(removed);
+    const encoder = encoding.createEncoder();
+    encoding.writeVarUint(encoder, MESSAGE_AWARENESS);
+    encoding.writeVarUint8Array(
+      encoder,
+      awarenessProtocol.encodeAwarenessUpdate(this.awareness, changedClients)
+    );
+    this.send(encoding.toUint8Array(encoder));
+  };
 
   private handleDocUpdate = (update: Uint8Array, origin: any) => {
     // Don't send updates that came from the network
@@ -156,6 +178,8 @@ export class YjsWebSocketProvider {
     }
 
     this.doc.off("update", this.handleDocUpdate);
+    this.awareness.off("update", this.handleAwarenessUpdate);
+    this.awareness.destroy();
     this.listeners.clear();
   }
 }
