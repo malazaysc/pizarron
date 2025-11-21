@@ -1,0 +1,24 @@
+procs:
+  db:
+    cmd: ["docker", "compose", "-f", "infra/docker-compose.yml", "up", "db"]
+    autostart: true
+    autorestart: false
+    stop: "SIGTERM"
+
+  web:
+    cmd: ["pnpm", "--filter", "web", "dev"]
+    autostart: true
+    autorestart: true
+    stop: "SIGTERM"
+    depends_on:
+      db:
+        condition: "healthy"
+
+  ws:
+    cmd: ["pnpm", "--filter", "ws", "dev"]
+    autostart: true
+    autorestart: true
+    stop: "SIGTERM"
+    depends_on:
+      db:
+        condition: "healthy"

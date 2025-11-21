@@ -223,6 +223,7 @@ export function CollaborativeBoard({ sessionId, userName, userColor }: Props) {
 
       <Excalidraw
         excalidrawAPI={(api) => setExcalidrawAPI(api)}
+        isCollaborating={true}
         initialData={{
           appState: {
             viewBackgroundColor: "#ffffff",

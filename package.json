@@ -8,10 +8,12 @@
     "dev": "concurrently \"pnpm dev:web\" \"pnpm dev:ws\"",
     "build": "pnpm -r build",
     "build:web": "pnpm --filter web build",
-    "build:ws": "pnpm --filter ws build"
+    "build:ws": "pnpm --filter ws build",
+    "mprocs": "pnpm exec mprocs"
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
+    "mprocs": "^0.7.3",
     "typescript": "^5.3.3"
   },
   "engines": {
