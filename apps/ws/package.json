@@ -1,0 +1,25 @@
+{
+  "name": "ws",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@pizarron/types": "workspace:*",
+    "dotenv": "^16.4.0",
+    "lib0": "^0.2.97",
+    "postgres": "^3.4.3",
+    "uWebSockets.js": "github:uNetworking/uWebSockets.js#v20.44.0",
+    "yjs": "^13.6.10",
+    "y-protocols": "^1.0.6"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.5",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  }
+}

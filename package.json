@@ -1,0 +1,21 @@
+{
+  "name": "pizarron",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:ws": "pnpm --filter ws dev",
+    "dev": "concurrently \"pnpm dev:web\" \"pnpm dev:ws\"",
+    "build": "pnpm -r build",
+    "build:web": "pnpm --filter web build",
+    "build:ws": "pnpm --filter ws build"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  }
+}
